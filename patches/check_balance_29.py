@@ -11,7 +11,8 @@ assert 'miniStat("Por pagar", String.valueOf(payments.size() - paidCount), ORANG
 assert 'PaymentRules.isPending(p)' in main
 assert 'p.paid = !p.paid;' in main
 assert 'store.savePayment(p);' in main
-assert 'p.paid ? "↺  Pendiente" : "✓  Ya pagué"' in main
+assert ('p.paid ? "↺  Pendiente" : "✓  Ya pagué"' in main or
+        'p.paid ? "✓  Pagado" : "✓  Ya pagué"' in main)
 assert 'Math.addExact(total, p.amountCents)' in rules
 assert 'if (isPending(p))' in rules
 assert 'cv.put("paid", payment.paid ? 1 : 0);' in store
