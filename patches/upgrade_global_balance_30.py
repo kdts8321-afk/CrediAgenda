@@ -32,26 +32,40 @@ swap(
 swap(
     '''        hero.addView(label("TOTAL PENDIENTE", 12, Color.rgb(216, 221, 255), true));
         hero.addView(label(Models.money(pending), 29, WHITE, true), margins(-1, -2, 9, 10));''',
-    '''        hero.addView(label("SALDO ACUMULADO TOTAL", 12, Color.rgb(216, 221, 255), true),
+    '''        hero.addView(label("SALDO ACUMULADO TOTAL", 12, RED, true),
                 margins(-1, -2, 0, 13));
         if (pendingByMonth.isEmpty()) {
-            hero.addView(label("Sin saldos pendientes", 14, WHITE, false), margins(-1, -2, 0, 8));
+            hero.addView(label("Sin saldos pendientes", 14, MUTED, false), margins(-1, -2, 0, 8));
         } else {
             for (Map.Entry<YearMonth, Long> entry : pendingByMonth.entrySet()) {
                 LinearLayout monthRow = row();
-                monthRow.addView(label(shortMonthLabel(entry.getKey()), 15, WHITE, false), weighted(1));
-                monthRow.addView(label(Models.money(entry.getValue()), 15, WHITE, true));
+                monthRow.addView(label(shortMonthLabel(entry.getKey()), 15, INK, false), weighted(1));
+                monthRow.addView(label(Models.money(entry.getValue()), 15, RED, true));
                 hero.addView(monthRow, margins(-1, -2, 0, 8));
             }
         }
         View divider = new View(this);
-        divider.setBackgroundColor(Color.rgb(163, 172, 241));
+        divider.setBackgroundColor(Color.rgb(245, 194, 202));
         hero.addView(divider, margins(-1, dp(1), 7, 11));
         LinearLayout totalRow = row();
-        totalRow.addView(label("TOTAL", 17, WHITE, true), weighted(1));
-        totalRow.addView(label(Models.money(pending), 25, WHITE, true));
+        totalRow.addView(label("TOTAL", 17, RED, true), weighted(1));
+        totalRow.addView(label(Models.money(pending), 25, RED, true));
         hero.addView(totalRow, margins(-1, -2, 0, 11));''',
     "Burbuja mensual con suma general",
+)
+
+swap(
+    '''        hero.setBackground(shape(INDIGO, 22));''',
+    '''        GradientDrawable balanceBackground = shape(Color.rgb(255, 240, 242), 22);
+        balanceBackground.setStroke(dp(1), Color.rgb(245, 194, 202));
+        hero.setBackground(balanceBackground);''',
+    "Burbuja con fondo rojo claro y borde sutil",
+)
+
+swap(
+    '''                Color.rgb(235, 238, 255), false));''',
+    '''                MUTED, false));''',
+    "Conteo mensual en color legible sobre rojo claro",
 )
 
 swap(
