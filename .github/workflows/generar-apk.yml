@@ -74,8 +74,9 @@ jobs:
         shell: bash
         run: |
           mkdir -p /tmp/personal29
-          javac -encoding UTF-8 -d /tmp/personal29 app/src/main/java/mx/crediagenda/app/Models.java app/src/main/java/mx/crediagenda/app/PaymentRules.java patches/VerifyBalance29.java
+          javac -encoding UTF-8 -d /tmp/personal29 app/src/main/java/mx/crediagenda/app/Models.java app/src/main/java/mx/crediagenda/app/PaymentRules.java patches/VerifyBalance29.java patches/VerifyGlobalBalance30.java
           java -cp /tmp/personal29 mx.crediagenda.app.VerifyBalance29
+          java -cp /tmp/personal29 mx.crediagenda.app.VerifyGlobalBalance30
       - name: Probar exportacion Excel por mes y tarjetas
         shell: bash
         run: |
