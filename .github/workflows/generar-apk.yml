@@ -1,8 +1,8 @@
-name: Personal 3.0 - Exportar Excel mensual y saldo pagado
+name: Personal 3.1 - Saldos acumulados y pagos
 
 on:
   push:
-    branches: [main]
+    branches: [main, 'fix/personal30-paid-ui']
   workflow_dispatch:
 
 jobs:
@@ -45,12 +45,14 @@ jobs:
           python patches/create_logos.py
           python patches/personal_name_icon_24.py
           sed -i "s/applicationId 'mx.crediagenda.app'/applicationId 'mx.crediagenda.app.personal30'/" app/build.gradle
-          sed -i "s/versionCode 1/versionCode 12/" app/build.gradle
-          sed -i "s/versionName '1.0'/versionName '3.0'/" app/build.gradle
+          sed -i "s/versionCode 1/versionCode 13/" app/build.gradle
+          sed -i "s/versionName '1.0'/versionName '3.1'/" app/build.gradle
           grep 'android:label="Personal"' app/src/main/AndroidManifest.xml
-          sed -i 's/android:label="Personal"/android:label="Personal 3.0"/' app/src/main/AndroidManifest.xml
-          grep 'android:label="Personal 3.0"' app/src/main/AndroidManifest.xml
+          sed -i 's/android:label="Personal"/android:label="Personal 3.1"/' app/src/main/AndroidManifest.xml
+          grep 'android:label="Personal 3.1"' app/src/main/AndroidManifest.xml
           grep "applicationId 'mx.crediagenda.app.personal30'" app/build.gradle
+          grep 'versionCode 13' app/build.gradle
+          grep "versionName '3.1'" app/build.gradle
       - name: Configurar Java
         uses: actions/setup-java@v4
         with:
@@ -94,23 +96,23 @@ jobs:
                       ET.fromstring(z.read(name))
           print('Excel OOXML y XML validos')
           PY
-      - name: Firmar APK 3.0
+      - name: Firmar APK 3.1
         shell: bash
         run: |
           set -euo pipefail
           tmp="$(mktemp -d)"
           pass="$(openssl rand -hex 24)"
-          keytool -genkeypair -keystore "$tmp/key.jks" -alias personal -storepass "$pass" -keypass "$pass" -keyalg RSA -keysize 3072 -validity 3650 -dname "CN=Personal 3.0, O=Personal, C=MX"
+          keytool -genkeypair -keystore "$tmp/key.jks" -alias personal -storepass "$pass" -keypass "$pass" -keyalg RSA -keysize 3072 -validity 3650 -dname "CN=Personal 3.1, O=Personal, C=MX"
           "$ANDROID_HOME/build-tools/35.0.0/zipalign" -f -p 4 app/build/outputs/apk/release/app-release-unsigned.apk "$tmp/align.apk"
-          "$ANDROID_HOME/build-tools/35.0.0/apksigner" sign --ks "$tmp/key.jks" --ks-key-alias personal --ks-pass "pass:$pass" --key-pass "pass:$pass" --v2-signing-enabled true --v3-signing-enabled true --out Personal-3.0.apk "$tmp/align.apk"
-          "$ANDROID_HOME/build-tools/35.0.0/apksigner" verify --verbose --print-certs Personal-3.0.apk
-          "$ANDROID_HOME/build-tools/35.0.0/aapt" dump badging Personal-3.0.apk | grep "package: name='mx.crediagenda.app.personal30' versionCode='12' versionName='3.0'"
-          echo "Personal 3.0 es una instalación nueva e independiente. La 2.8 no se modifica."
-      - name: Publicar APK Personal 3.0
+          "$ANDROID_HOME/build-tools/35.0.0/apksigner" sign --ks "$tmp/key.jks" --ks-key-alias personal --ks-pass "pass:$pass" --key-pass "pass:$pass" --v2-signing-enabled true --v3-signing-enabled true --out Personal-3.1.apk "$tmp/align.apk"
+          "$ANDROID_HOME/build-tools/35.0.0/apksigner" verify --verbose --print-certs Personal-3.1.apk
+          "$ANDROID_HOME/build-tools/35.0.0/aapt" dump badging Personal-3.1.apk | grep "package: name='mx.crediagenda.app.personal30' versionCode='13' versionName='3.1'"
+          sha256sum Personal-3.1.apk
+      - name: Publicar APK Personal 3.1
         uses: actions/upload-artifact@v4
         with:
-          name: Personal-3.0-APK
-          path: Personal-3.0.apk
+          name: Personal-3.1-APK
+          path: Personal-3.1.apk
           if-no-files-found: error
           retention-days: 30
 
@@ -120,7 +122,7 @@ jobs:
           echo 'KERNEL=="kvm", GROUP="kvm", MODE="0666", OPTIONS+="static_node=kvm"' | sudo tee /etc/udev/rules.d/99-kvm4all.rules
           sudo udevadm control --reload-rules
           sudo udevadm trigger --name-match=kvm
-      - name: Probar instalacion y apertura en Android 14
+      - name: Probar instalacion de APK firmado y apertura en Android 14
         uses: reactivecircus/android-emulator-runner@v2
         with:
           api-level: 34
@@ -129,7 +131,7 @@ jobs:
           profile: pixel_5
           emulator-options: -no-window -gpu swiftshader_indirect -noaudio -no-boot-anim -camera-back none -camera-front none
           script: |
-            adb install app/build/outputs/apk/debug/app-debug.apk
+            adb install Personal-3.1.apk
             adb shell pm path mx.crediagenda.app.personal30
             adb shell am start -W -n mx.crediagenda.app.personal30/mx.crediagenda.app.MainActivity
             sleep 4
