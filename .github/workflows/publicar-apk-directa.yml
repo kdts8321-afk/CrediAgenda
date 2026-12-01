@@ -1,43 +1,50 @@
-name: Descargar Personal 3.0 sin Library
+name: Publicar descarga directa Personal 3.1
 
 on:
-  push:
-    paths:
-      - .github/workflows/publicar-apk-directa.yml
+  workflow_run:
+    workflows: ['Personal 3.1 - Saldos acumulados y pagos']
+    types: [completed]
   workflow_dispatch:
 
 jobs:
   publicar:
+    if: ${{ github.event_name == 'workflow_dispatch' || (github.event.workflow_run.conclusion == 'success' && github.event.workflow_run.head_branch == 'main') }}
     runs-on: ubuntu-24.04
     permissions:
       contents: write
       actions: read
     steps:
-      - name: Descargar el APK compilado y firmado
+      - name: Descargar APK 3.1 compilado, firmado y probado
         env:
           GH_TOKEN: ${{ github.token }}
+          SOURCE_RUN_ID: ${{ github.event.workflow_run.id }}
         run: |
           set -euo pipefail
           mkdir -p distribucion
-          gh run download 41533627614 --repo "$GITHUB_REPOSITORY" --name Personal-3.0-APK --dir distribucion
-          test -s distribucion/Personal-3.0.apk
-          file distribucion/Personal-3.0.apk
+          if [ -z "$SOURCE_RUN_ID" ]; then
+            SOURCE_RUN_ID="$(gh run list --repo "$GITHUB_REPOSITORY" --workflow generar-apk.yml --branch main --status success --limit 1 --json databaseId --jq '.[0].databaseId')"
+          fi
+          test -n "$SOURCE_RUN_ID"
+          gh run download "$SOURCE_RUN_ID" --repo "$GITHUB_REPOSITORY" --name Personal-3.1-APK --dir distribucion
+          test -s distribucion/Personal-3.1.apk
+          file distribucion/Personal-3.1.apk
       - name: Crear ZIP instalable
         run: |
           set -euo pipefail
           cd distribucion
-          zip -9 INSTALAR_PERSONAL_3_0.zip Personal-3.0.apk
-          unzip -t INSTALAR_PERSONAL_3_0.zip
-          test -s INSTALAR_PERSONAL_3_0.zip
+          zip -9 INSTALAR_PERSONAL_3_1.zip Personal-3.1.apk
+          unzip -t INSTALAR_PERSONAL_3_1.zip
+          test -s INSTALAR_PERSONAL_3_1.zip
+          sha256sum Personal-3.1.apk > SHA256SUMS.txt
       - name: Publicar descarga directa en GitHub Releases
         env:
           GH_TOKEN: ${{ github.token }}
         run: |
           set -euo pipefail
-          tag="personal-v3.0"
+          tag="personal-v3.1"
           if gh release view "$tag" --repo "$GITHUB_REPOSITORY" >/dev/null 2>&1; then
-            gh release upload "$tag" distribucion/INSTALAR_PERSONAL_3_0.zip distribucion/Personal-3.0.apk --repo "$GITHUB_REPOSITORY" --clobber
+            echo "La versión 3.1 ya está publicada. No se reemplaza un APK con otra firma digital."
           else
-            gh release create "$tag" distribucion/INSTALAR_PERSONAL_3_0.zip distribucion/Personal-3.0.apk --repo "$GITHUB_REPOSITORY" --target "$GITHUB_SHA" --title "Personal 3.0 para Android" --notes "Versión independiente con Liverpool, tarjetas departamentales, corrección de saldos y exportación mensual de pagos realizados a Excel. Descarga INSTALAR_PERSONAL_3_0.zip, extrae Personal-3.0.apk e instálala en Android. No necesitas programación."
+            gh release create "$tag" distribucion/INSTALAR_PERSONAL_3_1.zip distribucion/Personal-3.1.apk distribucion/SHA256SUMS.txt --repo "$GITHUB_REPOSITORY" --target "$GITHUB_SHA" --title "Personal 3.1 para Android" --notes "Saldos pendientes en rojo, botón Pagado verde y burbuja roja clara de saldo acumulado con desglose por mes y año. El acumulado excluye pagos ya realizados. APK verificado en Android 14 mediante GitHub Actions. Es una instalación nueva; no desinstales otras versiones si necesitas recuperar información local que no hayas respaldado."
           fi
           gh release view "$tag" --repo "$GITHUB_REPOSITORY" --json url,assets
