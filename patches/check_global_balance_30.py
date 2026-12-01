@@ -11,9 +11,11 @@ assert 'List<Models.Payment> payments = store.payments(visibleMonth.toString());
 assert 'long pending = PaymentRules.pendingCents(allPayments);' in main
 assert 'Map<YearMonth, Long> pendingByMonth = PaymentRules.pendingByMonth(allPayments);' in main
 assert '"SALDO ACUMULADO TOTAL"' in main
+assert 'shape(Color.rgb(255, 240, 242), 22)' in main
+assert 'balanceBackground.setStroke(dp(1), Color.rgb(245, 194, 202))' in main
 assert 'shortMonthLabel(entry.getKey())' in main
-assert 'Models.money(entry.getValue())' in main
-assert 'Models.money(pending)' in main
+assert 'label(Models.money(entry.getValue()), 15, RED, true)' in main
+assert 'label(Models.money(pending), 25, RED, true)' in main
 assert 'month.getYear()' in main
 
 # La suma omite lo pagado y no cambia el importe guardado.
