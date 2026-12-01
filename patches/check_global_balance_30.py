@@ -6,17 +6,21 @@ main = (root / "MainActivity.java").read_text(encoding="utf-8")
 rules = (root / "PaymentRules.java").read_text(encoding="utf-8")
 store = (root / "Store.java").read_text(encoding="utf-8")
 
-# Cambiar de mes filtra solo la lista y el subtotal, no la suma general.
+# Cambiar de mes filtra solo la lista; el saldo acumulado es global.
 assert 'List<Models.Payment> payments = store.payments(visibleMonth.toString());' in main
-assert 'long pending = PaymentRules.pendingCents(store.allPayments());' in main
-assert 'long pendingThisMonth = PaymentRules.pendingCents(payments);' in main
-assert '"TOTAL PENDIENTE · TODOS LOS MESES"' in main
-assert 'Models.money(pendingThisMonth)' in main
+assert 'long pending = PaymentRules.pendingCents(allPayments);' in main
+assert 'Map<YearMonth, Long> pendingByMonth = PaymentRules.pendingByMonth(allPayments);' in main
+assert '"SALDO ACUMULADO TOTAL"' in main
+assert 'shortMonthLabel(entry.getKey())' in main
+assert 'Models.money(entry.getValue())' in main
 assert 'Models.money(pending)' in main
+assert 'month.getYear()' in main
 
 # La suma omite lo pagado y no cambia el importe guardado.
 assert 'if (isPending(p)) total = Math.addExact(total, p.amountCents);' in rules
 assert 'return !p.paid;' in rules
+assert 'Map<YearMonth, Long> totals = new TreeMap<>()' in rules
+assert 'Math.addExact(totals.getOrDefault(month, 0L), p.amountCents)' in rules
 assert 'substr(due_date,1,7)=?' in store
 
 # Caso declarado: noviembre $1,000 + diciembre $1,000 = $2,000.
