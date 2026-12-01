@@ -40,6 +40,7 @@ jobs:
           python patches/upgrade_liverpool_departamental_29.py
           python patches/upgrade_export_30.py
           python patches/upgrade_paid_colors_30.py
+          python patches/upgrade_global_balance_30.py
           cp patches/PaymentExportXlsx.java app/src/main/java/mx/crediagenda/app/PaymentExportXlsx.java
           python patches/create_logos.py
           python patches/personal_name_icon_24.py
@@ -140,4 +141,5 @@ jobs:
             python patches/check_settings_red_28.py
             python patches/check_balance_29.py
             python patches/check_paid_colors_30.py
+            python patches/check_global_balance_30.py
 
